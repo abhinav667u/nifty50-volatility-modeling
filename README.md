@@ -2,6 +2,12 @@
 
 An integrated empirical study of Indian equity index volatility comparing **GARCH(1,1)** conditional volatility, **30-day rolling Realized Volatility (RV)**, and **Black–Scholes Option-Implied Volatility (IV)** on the NIFTY 50 index over a 10-year horizon (2015–2025).
 
+## Volatility Dynamics: GARCH(1,1) vs. RV vs. ATM IV
+
+| GARCH(1,1) vs. 30-Day Realized Volatility | ATM Implied Volatility vs. 30-Day Realized Volatility |
+| :---: | :---: |
+| ![GARCH vs Realized Volatility](assets/garch_vs_rv.png) | ![Implied Volatility vs Realized Volatility](assets/iv_vs_rv.png) |
+
 ## Project Objectives
 - Model time-varying volatility, clustering, and persistence in NIFTY 50 daily log returns using **GARCH(1,1)** estimated via Maximum Likelihood Estimation (MLE).
 - Compute **Realized Volatility (RV)** as an ex-post benchmark for latent market volatility.
@@ -47,31 +53,22 @@ Testing whether current IV and GARCH(1,1) estimates predict next-period realized
 
 ---
 
+## Limitations & What I'd Do Differently
+
+- **Flat risk-free rate & Black–Scholes assumptions:** ATM IV was solved using a constant $r = 6\%$ risk-free rate and standard European Black–Scholes pricing without adjusting for index dividend yield or time-varying RBI repo rates. Next iteration would interpolate a 30-day constant-maturity implied volatility surface across strikes and benchmark directly against **India VIX**.
+- **Sample coverage gap ($N = 750$ vs. $2,707$):** Daily NIFTY 50 spot returns cover $2,707$ trading days, while filtered near-month ATM call contracts cover $750$ days. Constructing a continuous roll-adjusted front/next-month option series would prevent maturity-roll jumps and expand regression sample coverage.
+- **Overlapping-window autocorrelation in OLS:** Because 30-day rolling RV shares $29$ overlapping daily returns across consecutive observations, OLS residuals show strong serial correlation (Durbin–Watson $= 0.895$). Using **Newey–West (HAC) standard errors** or non-overlapping monthly realized variance horizons would produce properly calibrated $t$-statistics.
+- **Symmetric GARCH(1,1) vs. asymmetric leverage effects:** Standard GARCH(1,1) treats positive and negative return shocks symmetrically, understating the equity leverage effect during sharp NIFTY sell-offs (such as March 2020). Comparing **EGARCH** or **GJR-GARCH** with Student-$t$ innovations would better model asymmetric tail risk.
+
+---
+
 ## Repository Structure
 ```text
+├── assets/        # Rendered RV vs. GARCH(1,1) vs. ATM IV comparison charts
 ├── data/          # Processed NIFTY 50 realized volatility dataset
 ├── docs/          # Project report (.docx) and conference/project slide decks (.pptx)
-├── notebooks/     # Jupyter notebooks for RV, GARCH(1,1), BS-IV extraction, and OLS testing
+├── notebooks/     # Exploratory Jupyter notebooks for RV, GARCH(1,1), BS-IV, and OLS
+├── src/           # Reusable Python module for RV, GARCH(1,1), BS-IV solver, and OLS
+├── tests/         # Pytest unit tests for volatility estimators and option pricing
 ├── requirements.txt
 └── README.md
-```
-
-## Setup & Usage
-
-1. **Clone the repository**
-   ```bash
-   git clone [https://github.com/abhinav667u/nifty50-volatility-modeling.git](https://github.com/abhinav667u/nifty50-volatility-modeling.git)
-   cd nifty50-volatility-modeling
-   ```
-
-2. **Install dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-3. **Run the notebooks**
-   Launch Jupyter and run the notebooks in order inside `notebooks/`:
-   ```bash
-   jupyter notebook
-   ```
-   *(Note: The notebooks were originally developed in Google Colab. Update local CSV paths if running outside Colab.)*
