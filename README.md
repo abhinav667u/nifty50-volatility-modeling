@@ -1,6 +1,8 @@
 # NIFTY 50 Empirical Volatility Modeling (2015–2025)
 
 An integrated empirical study of Indian equity index volatility comparing **GARCH(1,1)** conditional volatility, **30-day rolling Realized Volatility (RV)**, and **Black–Scholes Option-Implied Volatility (IV)** on the NIFTY 50 index over a 10-year horizon (2015–2025).
+
+
 ![CI](https://github.com/abhinav667u/nifty50-volatility-modeling/actions/workflows/ci.yml/badge.svg)
 
 ## Volatility Dynamics: GARCH(1,1) vs. RV vs. ATM IV
